@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}
+<title>學生資料管理系統-刪除資料</title>
+<style>
+    :root {
+        --bg: #f6f2ee;
+        --card: rgba(255, 255, 255, 0.72);
+        --card-strong: #fdfbf9;
+        --primary: #8f9b8a;
+        --primary-dark: #73806f;
+        --secondary: #b7a89a;
+        --accent: #d8c3b1;
+        --text: #4f4a45;
+        --text-light: #7b746d;
+        --border: #ddd3ca;
+        --danger: #b78484;
+        --danger-dark: #9f6c6c;
+        --danger-soft: rgba(183, 132, 132, 0.12);
+        --warning-bg: rgba(183, 132, 132, 0.08);
+        --shadow: 0 10px 30px rgba(124, 112, 101, 0.12);
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --transition: all 0.25s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        background:
+            radial-gradient(circle at top left, rgba(216, 195, 177, 0.35), transparent 30%),
+            radial-gradient(circle at top right, rgba(143, 155, 138, 0.18), transparent 28%),
+            linear-gradient(135deg, #f7f3ef, #f1ece7);
+        color: var(--text);
+    }
+
+    .page-wrapper {
+        max-width: 920px;
+        margin: 40px auto;
+        padding: 0 20px 40px;
+    }
+
+    .hero-card {
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        padding: 34px 28px;
+        margin-bottom: 24px;
+        text-align: center;
+    }
+
+    .hero-card h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: var(--text);
+    }
+
+    .hero-card p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 15px;
+    }
+
+    .back-link-wrap {
+        margin-top: 22px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 22px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        background: rgba(143, 155, 138, 0.12);
+        border: 1px solid rgba(143, 155, 138, 0.2);
+        transition: var(--transition);
+    }
+
+    .back-link:hover {
+        background: var(--primary);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .delete-card {
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 30px;
+    }
+
+    .delete-header {
+        margin-bottom: 24px;
+        text-align: center;
+    }
+
+    .delete-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--danger-soft);
+        color: var(--danger-dark);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        margin-bottom: 14px;
+        border: 1px solid rgba(183, 132, 132, 0.16);
+    }
+
+    .delete-header h2 {
+        margin: 0 0 10px;
+        font-size: 26px;
+        color: var(--text);
+    }
+
+    .delete-header p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 14px;
+    }
+
+    .warning-box {
+        background: var(--warning-bg);
+        border: 1px solid rgba(183, 132, 132, 0.18);
+        color: var(--danger-dark);
+        border-radius: 18px;
+        padding: 16px 18px;
+        margin-bottom: 24px;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .info-panel {
+        overflow: hidden;
+        border-radius: 20px;
+        border: 1px solid rgba(221, 211, 202, 0.8);
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    .info-row {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        border-bottom: 1px solid rgba(221, 211, 202, 0.65);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        background: #e7ded5;
+        color: #5f564e;
+        font-weight: 700;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        text-align: right;
+    }
+
+    .info-value {
+        padding: 16px 18px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        word-break: break-word;
+    }
+
+    .gender-tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 64px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .gender-male {
+        background: rgba(143, 155, 138, 0.18);
+        color: var(--primary-dark);
+    }
+
+    .gender-female {
+        background: rgba(183, 132, 132, 0.15);
+        color: var(--danger-dark);
+    }
+
+    .form-actions {
+        margin-top: 28px;
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        border: none;
+        outline: none;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 13px 28px;
+        font-size: 15px;
+        font-weight: 700;
+        transition: var(--transition);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-cancel {
+        background: rgba(143, 155, 138, 0.12);
+        color: var(--primary-dark);
+        border: 1px solid rgba(143, 155, 138, 0.2);
+    }
+
+    .btn-cancel:hover {
+        background: var(--primary);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, var(--danger), #c49595);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(183, 132, 132, 0.22);
+    }
+
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.98);
+    }
+
+    .delete-tips {
+        margin-top: 18px;
+        text-align: center;
+        color: var(--text-light);
+        font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+        .page-wrapper {
+            margin: 24px auto;
+            padding: 0 14px 30px;
+        }
+
+        .hero-card,
+        .delete-card {
+            padding: 22px 18px;
+            border-radius: 20px;
+        }
+
+        .hero-card h1 {
+            font-size: 28px;
+        }
+
+        .info-row {
+            grid-template-columns: 1fr;
+        }
+
+        .info-label {
+            justify-content: flex-start;
+            text-align: left;
+            padding-bottom: 10px;
+        }
+
+        .info-value {
+            padding-top: 0;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<script>
+    function doublecheck() {
+        return confirm("確定要刪除這筆學生資料嗎？此操作無法復原。");
+    }
+</script>
+
+<div class="page-wrapper">
+    <div class="hero-card">
+        <h1>學生資料管理系統｜刪除資料</h1>
+        <p>刪除前請再次確認學生資料內容是否正確</p>
+        <div class="back-link-wrap">
+            <a href="{% url 'index' %}" class="back-link">← 回首頁</a>
+        </div>
+    </div>
+
+    <div class="delete-card">
+        <div class="delete-header">
+            <div class="delete-badge">DELETE CONFIRMATION</div>
+            <h2>確認刪除此筆資料</h2>
+            <p>請確認以下資訊，刪除後資料將無法還原</p>
+        </div>
+
+        <div class="warning-box">
+            這是一項不可逆操作。若你只是想更新內容，建議返回上一頁使用「修改資料」功能。
+        </div>
+
+        <form action="{% url 'delete' obj_data.cid %}" method="post">
+            {% csrf_token %}
+
+            <div class="info-panel">
+                <div class="info-row">
+                    <div class="info-label">姓名</div>
+                    <div class="info-value">{{ obj_data.cname }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">性別</div>
+                    <div class="info-value">
+                        {% if obj_data.csex == "M" %}
+                            <span class="gender-tag gender-male">男生</span>
+                        {% else %}
+                            <span class="gender-tag gender-female">女生</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">生日</div>
+                    <div class="info-value">{{ obj_data.cbirthday|date:'Y-m-d' }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">信箱</div>
+                    <div class="info-value">{{ obj_data.cemail }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">電話</div>
+                    <div class="info-value">{{ obj_data.cphone }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">地址</div>
+                    <div class="info-value">{{ obj_data.caddr }}</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'index' %}" class="btn btn-cancel">取消並返回</a>
+                <input type="submit" name="submitbutton" onclick="return doublecheck();" value="確認刪除" class="btn btn-delete">
+            </div>
+
+            <div class="delete-tips">
+                點擊「確認刪除」後，系統將正式移除此筆學生資料。
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

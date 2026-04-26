@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+
+{% block title %}
+<title>學生資料管理系統</title>
+<style>
+    :root {
+        --bg: #f6f2ee;
+        --card: rgba(255, 255, 255, 0.72);
+        --card-strong: #fdfbf9;
+        --primary: #8f9b8a;
+        --primary-dark: #73806f;
+        --secondary: #b7a89a;
+        --accent: #d8c3b1;
+        --text: #4f4a45;
+        --text-light: #7b746d;
+        --border: #ddd3ca;
+        --danger: #b78484;
+        --danger-dark: #9f6c6c;
+        --shadow: 0 10px 30px rgba(124, 112, 101, 0.12);
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --transition: all 0.25s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        background:
+            radial-gradient(circle at top left, rgba(216, 195, 177, 0.35), transparent 30%),
+            radial-gradient(circle at top right, rgba(143, 155, 138, 0.18), transparent 28%),
+            linear-gradient(135deg, #f7f3ef, #f1ece7);
+        color: var(--text);
+    }
+
+    .page-wrapper {
+        max-width: 1280px;
+        margin: 40px auto;
+        padding: 0 20px 40px;
+    }
+
+    .hero-card {
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        padding: 36px 28px;
+        margin-bottom: 28px;
+    }
+
+    .hero-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+        margin: 0 0 10px;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: var(--text);
+    }
+
+    .title-group p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 15px;
+    }
+
+    .summary-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255,255,255,0.75);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 12px 18px;
+        color: var(--text);
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+
+    .summary-badge .count {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .toolbar {
+        margin-top: 26px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .search-form {
+        flex: 1;
+        min-width: 280px;
+    }
+
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255,255,255,0.82);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 10px 12px 10px 16px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .search-box label {
+        color: var(--text-light);
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .search-box input[type="search"] {
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 15px;
+        color: var(--text);
+    }
+
+    .btn,
+    .search-box input[type="submit"] {
+        border: none;
+        outline: none;
+        cursor: pointer;
+        text-decoration: none;
+        transition: var(--transition);
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 12px 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .search-box input[type="submit"] {
+        background: var(--primary);
+        color: #fff;
+    }
+
+    .search-box input[type="submit"]:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .btn-add {
+        background: linear-gradient(135deg, var(--secondary), var(--accent));
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(183, 168, 154, 0.25);
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.98);
+    }
+
+    .table-card {
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: var(--radius-xl);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255,255,255,0.5);
+        overflow: hidden;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .table-header h2 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--text);
+    }
+
+    .table-header span {
+        font-size: 14px;
+        color: var(--text-light);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 18px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(255,255,255,0.68);
+        overflow: hidden;
+        min-width: 980px;
+    }
+
+    thead th,
+    table tr:first-child th {
+        background: #e7ded5;
+        color: #5f564e;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 16px 14px;
+        border: none;
+        text-align: center;
+        letter-spacing: 0.5px;
+    }
+
+    tbody td,
+    table td {
+        padding: 15px 14px;
+        border: none;
+        border-bottom: 1px solid rgba(221, 211, 202, 0.65);
+        text-align: center;
+        color: var(--text);
+        font-size: 14px;
+    }
+
+    tbody tr,
+    table tr {
+        transition: var(--transition);
+    }
+
+    tbody tr:hover,
+    table tr:hover {
+        background: rgba(248, 243, 239, 0.95);
+    }
+
+    .gender-tag {
+        display: inline-block;
+        min-width: 48px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .gender-male {
+        background: rgba(143, 155, 138, 0.18);
+        color: var(--primary-dark);
+    }
+
+    .gender-female {
+        background: rgba(183, 132, 132, 0.15);
+        color: var(--danger-dark);
+    }
+
+    .action-group {
+        display: inline-flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .action-link {
+        text-decoration: none;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: var(--transition);
+        border: 1px solid transparent;
+    }
+
+    .action-edit {
+        background: rgba(143, 155, 138, 0.14);
+        color: var(--primary-dark);
+        border-color: rgba(143, 155, 138, 0.2);
+    }
+
+    .action-edit:hover {
+        background: var(--primary);
+        color: #fff;
+    }
+
+    .action-delete {
+        background: rgba(183, 132, 132, 0.12);
+        color: var(--danger-dark);
+        border-color: rgba(183, 132, 132, 0.18);
+    }
+
+    .action-delete:hover {
+        background: var(--danger);
+        color: #fff;
+    }
+
+    .pagination {
+        margin-top: 26px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .pagination a,
+    .pagination span,
+    .pagination strong {
+        min-width: 42px;
+        height: 42px;
+        padding: 0 14px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: var(--transition);
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.75);
+        color: var(--text);
+    }
+
+    .pagination a:hover {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+        transform: translateY(-1px);
+    }
+
+    .pagination strong {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+        box-shadow: 0 8px 18px rgba(143, 155, 138, 0.22);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 70px 20px;
+        background: var(--card);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+    }
+
+    .empty-state h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+        color: var(--text);
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: var(--text-light);
+    }
+
+    @media (max-width: 768px) {
+        .page-wrapper {
+            margin: 24px auto;
+            padding: 0 14px 30px;
+        }
+
+        .hero-card,
+        .table-card {
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .title-group h1 {
+            font-size: 28px;
+        }
+
+        .toolbar {
+            align-items: stretch;
+        }
+
+        .search-box {
+            flex-wrap: wrap;
+            border-radius: 20px;
+        }
+
+        .search-box label {
+            width: 100%;
+        }
+
+        .search-box input[type="submit"] {
+            width: 100%;
+        }
+
+        .btn-add {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="hero-card">
+        <div class="hero-top">
+            <div class="title-group">
+                <h1>學生資料管理系統...</h1>
+                <p>快速查詢、管理與維護學生基本資料</p>
+            </div>
+
+            <div class="summary-badge">
+                <span>目前資料筆數</span>
+                <span class="count">{{ data_count }}</span>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <form action="{% url 'index' %}" method="get" class="search-form">
+                <div class="search-box">
+                    <label for="site_search">搜尋關鍵字</label>
+                    <input type="search" id="site_search" name="site_search" placeholder="請輸入學號、姓名、電話、信箱...">
+                    <input type="submit" value="搜尋">
+                </div>
+            </form>
+
+            <a href="/post/" class="btn btn-add">＋ 新增學生資料</a>
+        </div>
+    </div>
+
+    {% if status %}
+    <div class="table-card">
+        <div class="table-header">
+            <h2>學生資料列表</h2>
+            <span>可於右側進行編輯或刪除操作</span>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <tr>
+                    <th>學號</th>
+                    <th>姓名</th>
+                    <th>性別</th>
+                    <th>生日</th>
+                    <th>信箱</th>
+                    <th>電話</th>
+                    <th>地址</th>
+                    <th>操作</th>
+                </tr>
+
+                {% for data in page_obj %}
+                <tr>
+                    <td>{{ data.cid }}</td>
+                    <td>{{ data.cname }}</td>
+                    <td>
+                        {% if data.csex == "M" %}
+                            <span class="gender-tag gender-male">男</span>
+                        {% else %}
+                            <span class="gender-tag gender-female">女</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ data.cbirthday|date:'Y-m-d' }}</td>
+                    <td>{{ data.cemail }}</td>
+                    <td>{{ data.cphone }}</td>
+                    <td>{{ data.caddr }}</td>
+                    <td>
+                        <div class="action-group">
+                            <a href="/edit/{{ data.cid }}/" class="action-link action-edit">編輯</a>
+                            <a href="/delete/{{ data.cid }}" class="action-link action-delete">刪除</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">最前</a>
+            {% else %}
+                <span>最前</span>
+            {% endif %}
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">上一頁</a>
+            {% else %}
+                <span>上一頁</span>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <strong>{{ num }}</strong>
+                {% else %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">下一頁</a>
+            {% else %}
+                <span>下一頁</span>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.paginator.num_pages }}">最後</a>
+            {% else %}
+                <span>最後</span>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h1>{{ errormessage }}</h1>
+        <p>目前沒有可顯示的資料，請重新搜尋或新增學生資料。</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

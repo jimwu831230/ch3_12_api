@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}
+<title>學生資料管理系統-修改資料</title>
+<style>
+    :root {
+        --bg: #f6f2ee;
+        --card: rgba(255, 255, 255, 0.72);
+        --card-strong: #fdfbf9;
+        --primary: #8f9b8a;
+        --primary-dark: #73806f;
+        --secondary: #b7a89a;
+        --accent: #d8c3b1;
+        --text: #4f4a45;
+        --text-light: #7b746d;
+        --border: #ddd3ca;
+        --danger: #b78484;
+        --danger-dark: #9f6c6c;
+        --shadow: 0 10px 30px rgba(124, 112, 101, 0.12);
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --transition: all 0.25s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        background:
+            radial-gradient(circle at top left, rgba(216, 195, 177, 0.35), transparent 30%),
+            radial-gradient(circle at top right, rgba(143, 155, 138, 0.18), transparent 28%),
+            linear-gradient(135deg, #f7f3ef, #f1ece7);
+        color: var(--text);
+    }
+
+    .page-wrapper {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px 40px;
+    }
+
+    .hero-card {
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        padding: 34px 28px;
+        margin-bottom: 24px;
+        text-align: center;
+    }
+
+    .hero-card h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: var(--text);
+    }
+
+    .hero-card p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 15px;
+    }
+
+    .back-link-wrap {
+        margin-top: 22px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 22px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        background: rgba(143, 155, 138, 0.12);
+        border: 1px solid rgba(143, 155, 138, 0.2);
+        transition: var(--transition);
+    }
+
+    .back-link:hover {
+        background: var(--primary);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .form-card {
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 30px;
+    }
+
+    .form-header {
+        margin-bottom: 24px;
+    }
+
+    .form-header h2 {
+        margin: 0 0 8px;
+        font-size: 24px;
+        color: var(--text);
+    }
+
+    .form-header span {
+        color: var(--text-light);
+        font-size: 14px;
+    }
+
+    form {
+        margin: 0;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 16px 18px;
+        align-items: center;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--text);
+        font-size: 15px;
+        text-align: right;
+        padding-right: 6px;
+    }
+
+    .required {
+        color: var(--danger-dark);
+        margin-right: 4px;
+    }
+
+    .form-field {
+        width: 100%;
+    }
+
+    .input-control {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.8);
+        color: var(--text);
+        border-radius: 16px;
+        padding: 14px 16px;
+        font-size: 15px;
+        outline: none;
+        transition: var(--transition);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .input-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(143, 155, 138, 0.12);
+        background: #fff;
+    }
+
+    .input-control::placeholder {
+        color: #a39a92;
+    }
+
+    .radio-group {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        min-height: 48px;
+    }
+
+    .radio-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.72);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .radio-item:hover {
+        background: #fff;
+        transform: translateY(-1px);
+    }
+
+    .radio-item input[type="radio"] {
+        accent-color: var(--primary);
+        transform: scale(1.05);
+    }
+
+    .form-actions {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        border: none;
+        outline: none;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 13px 28px;
+        font-size: 15px;
+        font-weight: 700;
+        transition: var(--transition);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(143, 155, 138, 0.22);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.98);
+    }
+
+    .btn-reset {
+        background: rgba(183, 132, 132, 0.12);
+        color: var(--danger-dark);
+        border: 1px solid rgba(183, 132, 132, 0.2);
+    }
+
+    .btn-reset:hover {
+        background: var(--danger);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .form-tips {
+        margin-top: 18px;
+        text-align: center;
+        color: var(--text-light);
+        font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+        .page-wrapper {
+            margin: 24px auto;
+            padding: 0 14px 30px;
+        }
+
+        .hero-card,
+        .form-card {
+            padding: 22px 18px;
+            border-radius: 20px;
+        }
+
+        .hero-card h1 {
+            font-size: 28px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 10px 0;
+        }
+
+        .form-label {
+            text-align: left;
+            padding-right: 0;
+            margin-top: 8px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="hero-card">
+        <h1>學生資料管理系統｜修改資料</h1>
+        <p>更新學生基本資料，請確認內容後再儲存</p>
+        <div class="back-link-wrap">
+            <a href="{% url 'index' %}" class="back-link">← 回首頁</a>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="form-header">
+            <h2>編輯學生資料</h2>
+            <span>帶有 * 為必填欄位</span>
+        </div>
+
+        <form action="{% url 'edit' obj_data.cid %}" method="post">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <div class="form-label"><span class="required">*</span>姓名</div>
+                <div class="form-field">
+                    <input type="text" id="cname" name="cname" class="input-control" required value="{{ obj_data.cname }}" placeholder="請輸入姓名">
+                </div>
+
+                <div class="form-label"><span class="required">*</span>性別</div>
+                <div class="form-field">
+                    <div class="radio-group">
+                        <label class="radio-item" for="csex_m">
+                            <input type="radio" id="csex_m" name="csex" value="M" {% if obj_data.csex == "M" %}checked{% endif %}>
+                            男
+                        </label>
+
+                        <label class="radio-item" for="csex_f">
+                            <input type="radio" id="csex_f" name="csex" value="F" {% if obj_data.csex == "F" %}checked{% endif %}>
+                            女
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-label"><span class="required">*</span>生日</div>
+                <div class="form-field">
+                    <input type="date" id="cbirthday" name="cbirthday" class="input-control" required value="{{ obj_data.cbirthday|date:'Y-m-d' }}">
+                </div>
+
+                <div class="form-label"><span class="required">*</span>信箱</div>
+                <div class="form-field">
+                    <input type="email" id="cemail" name="cemail" class="input-control" required value="{{ obj_data.cemail }}" placeholder="請輸入 Email">
+                </div>
+
+                <div class="form-label">電話</div>
+                <div class="form-field">
+                    <input type="text" id="cphone" name="cphone" class="input-control" required value="{{ obj_data.cphone }}" placeholder="請輸入電話">
+                </div>
+
+                <div class="form-label">地址</div>
+                <div class="form-field">
+                    <input type="text" id="caddr" name="caddr" class="input-control" required value="{{ obj_data.caddr }}" placeholder="請輸入地址">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <input type="submit" name="submitbutton" value="儲存修改" class="btn btn-submit">
+                <input type="reset" name="resetbutton" value="重置內容" class="btn btn-reset">
+            </div>
+
+            <div class="form-tips">
+                建議修改後再次確認信箱、電話與生日格式是否正確。
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
