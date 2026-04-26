@@ -5,6 +5,7 @@ from django.forms.models import model_to_dict
 from django.shortcuts import redirect
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 
 # Create your views here.
 def search_list(request):
@@ -165,3 +166,31 @@ def delete(request,id):
         obj_data = students.objects.get(cid=id)
         print(model_to_dict(obj_data))
         return render(request,'delete.html',{'obj_data':obj_data})
+# from django.http import JsonResponse
+def getAllItems(request):
+    # resultList = students.objects.all().order_by('cid')
+    # print(type(resultList))
+    # for item in resultList:
+        # print(model_to_dict(item))
+    #    print(type(item))
+    resultObject = students.objects.all().order_by('cid') 
+    resultList = list(resultObject.values()) # 將querySet內object轉成【list，元素為dict】的型態
+    # print(type(resultList))
+    # for item in resultList:
+    #     print(type(item))
+
+    # return HttpResponse("hello")
+    return JsonResponse(resultList, safe=False)
+    # safe = True ，只允許傳入dict
+    # safe = False，只允許傳非dict
+
+def getItem(request, id):
+    try:
+        obj = students.objects.get(cid=id) #取得單一object
+        # print(model_to_dict(obj))
+        resultDict = model_to_dict(obj) #將oject轉成dict
+        return JsonResponse(resultDict, safe=False)
+        # return HttpResponse("Hello")
+    except:
+        # return HttpResponse("false")
+        return JsonResponse({"error":"Item not found"},status=404)
